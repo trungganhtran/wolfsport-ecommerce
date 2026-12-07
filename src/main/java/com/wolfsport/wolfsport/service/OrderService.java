@@ -2,7 +2,7 @@ package com.wolfsport.wolfsport.service;
 
 import java.math.BigDecimal;
 import java.util.List;
-
+import com.wolfsport.wolfsport.util.VietnamProvinces;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -53,7 +53,9 @@ public class OrderService {
         userRepository.findById(userId).ifPresent(user -> {
             form.setReceiverName(user.getFullName());
             form.setReceiverPhone(user.getPhone());
-            form.setShippingAddress(user.getAddress());
+            String[] parts = VietnamProvinces.split(user.getAddress());
+            form.setAddressDetail(parts[0]);
+            form.setProvince(parts[1]);
         });
         return form;
     }

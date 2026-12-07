@@ -9,7 +9,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
+import java.util.List;
+import com.wolfsport.wolfsport.util.VietnamProvinces;
 import com.wolfsport.wolfsport.config.SessionUser;
 import com.wolfsport.wolfsport.dto.CheckoutForm;
 import com.wolfsport.wolfsport.entity.Cart;
@@ -33,6 +34,11 @@ public class OrderController {
         this.cartService = cartService;
     }
 
+     @ModelAttribute("provinces")
+    public List<String> provinces() {
+        return VietnamProvinces.NAMES;
+    }
+
     /** Trang điền thông tin giao hàng. */
     @GetMapping("/checkout")
     public String checkoutForm(HttpSession session, Model model, RedirectAttributes ra) {
@@ -52,6 +58,9 @@ public class OrderController {
     public String checkout(@Valid @ModelAttribute("checkoutForm") CheckoutForm form, BindingResult result,
             HttpSession session, Model model, RedirectAttributes ra) {
         Long userId = userId(session);
+        if (!result.hasFieldErrors("province") && !VietnamProvinces.isValid(form.getProvince())) {
+            result.rejectValue("province", "invalid", "Tỉnh/thành phố không hợp lệ");
+        }
         if (result.hasErrors()) {
             model.addAttribute("cart", cartService.getCart(userId));
             return "orders/checkout";

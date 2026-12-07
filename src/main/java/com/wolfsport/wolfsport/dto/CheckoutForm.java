@@ -19,9 +19,17 @@ public class CheckoutForm {
     @Pattern(regexp = "^0\\d{9,10}$", message = "Số điện thoại phải gồm 10-11 số, bắt đầu bằng 0")
     private String receiverPhone;
 
-    @NotBlank(message = "Vui lòng nhập địa chỉ giao hàng")
-    @Size(max = 255, message = "Địa chỉ tối đa 255 ký tự")
-    private String shippingAddress;
+        @NotBlank(message = "Vui lòng chọn tỉnh/thành phố")
+    private String province;
+
+    @NotBlank(message = "Vui lòng nhập địa chỉ cụ thể")
+    @Size(max = 200, message = "Địa chỉ cụ thể tối đa 200 ký tự")
+    private String addressDetail;
+
+    /** Địa chỉ đầy đủ lưu vào cột shipping_address: "địa chỉ cụ thể, tỉnh/thành". */
+    public String getShippingAddress() {
+        return addressDetail.trim() + ", " + province.trim();
+    }
 
     @Size(max = 500, message = "Ghi chú tối đa 500 ký tự")
     private String note;
