@@ -5,19 +5,21 @@ import java.util.Optional;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.wolfsport.wolfsport.config.AuthInterceptor;
+import com.wolfsport.wolfsport.config.RememberMeService;
 import com.wolfsport.wolfsport.config.SessionUser;
 import com.wolfsport.wolfsport.dto.RegisterForm;
 import com.wolfsport.wolfsport.entity.User;
 import com.wolfsport.wolfsport.service.AuthService;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 
@@ -25,9 +27,11 @@ import jakarta.validation.Valid;
 public class AuthController {
 
     private final AuthService authService;
+    private final RememberMeService rememberMeService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, RememberMeService rememberMeService) {
         this.authService = authService;
+        this.rememberMeService = rememberMeService;
     }
 
     @GetMapping("/login")
@@ -40,7 +44,15 @@ public class AuthController {
 
     @PostMapping("/login")
     public String login(@RequestParam String email, @RequestParam String password,
-            HttpServletRequest request, Model model) {
+            @RequestParam(required = false) String remember,
+            HttpServletRequest request, HttpServletResponse response, Model model) {
+
+        if (email == null || email.isBlank() || password == null || password.isBlank()) {
+            model.addAttribute("error", "Vui lòng nhập đầy đủ email và mật khẩu");
+            model.addAttribute("email", email);
+            return "login";
+        }
+
         Optional<User> found = authService.login(email, password);
         if (found.isEmpty()) {
             model.addAttribute("error", "Email hoặc mật khẩu không đúng, hoặc tài khoản không được phép đăng nhập");
@@ -54,15 +66,21 @@ public class AuthController {
         oldSession.removeAttribute(AuthInterceptor.REDIRECT_KEY);
 
         request.changeSessionId(); // chống session fixation
-        request.getSession().setAttribute(SessionUser.KEY,
-                new SessionUser(user.getUserId(), user.getFullName(),
-                        user.getRole() == null ? "" : user.getRole().trim().toUpperCase()));
+        SessionUser sessionUser = SessionUser.of(user);
+        request.getSession().setAttribute(SessionUser.KEY, sessionUser);
 
-        boolean admin = User.ROLE_ADMIN.equalsIgnoreCase(user.getRole() == null ? "" : user.getRole().trim());
+        // Tick "Ghi nhớ" thì tạo cookie 7 ngày, không tick thì xóa cookie cũ
+        if (remember != null) {
+            rememberMeService.issue(request, response, user);
+        } else {
+            rememberMeService.clear(request, response);
+        }
+
+        boolean admin = sessionUser.isAdmin();
         if (isSafeTarget(target) && (admin || !target.startsWith("/admin"))) {
             return "redirect:" + target;
         }
-        return admin ? "redirect:/admin/products" : "redirect:/";
+        return admin ? "redirect:/admin" : "redirect:/";
     }
 
     @GetMapping("/register")
@@ -95,12 +113,12 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public String logout(HttpSession session, RedirectAttributes ra) {
+    public String logout(HttpServletRequest request, HttpServletResponse response, HttpSession session) {
         session.invalidate();
+        rememberMeService.clear(request, response);
         return "redirect:/login?logout";
     }
 
-    /** Chỉ chấp nhận đường dẫn nội bộ để tránh open redirect. */
     private boolean isSafeTarget(String target) {
         return target != null && target.startsWith("/") && !target.startsWith("//");
     }

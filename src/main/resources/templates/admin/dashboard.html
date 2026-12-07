@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tổng quan quản trị')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: adminNav('dashboard')}"></nav>
+
+<main class="container py-4">
+    <h3 class="fw-bold mb-3"><i class="bi bi-speedometer2"></i> Tổng quan quản trị</h3>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-secondary small"><i class="bi bi-cash-coin"></i> Doanh thu (đơn hoàn thành)</div>
+                    <div class="fs-4 fw-bold price"><span th:replace="~{fragments/layout :: price(${stats.revenue})}"></span></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-secondary small"><i class="bi bi-receipt"></i> Tổng số đơn hàng</div>
+                    <div class="fs-4 fw-bold" th:text="${stats.totalOrders}">0</div>
+                    <a class="small" th:href="@{/admin/orders}">Xem đơn hàng</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-secondary small"><i class="bi bi-box-seam"></i> Sản phẩm</div>
+                    <div class="fs-4 fw-bold"><span th:text="${stats.activeProducts}">0</span> <span class="fs-6 text-secondary">/ <span th:text="${stats.totalProducts}">0</span> đang bán</span></div>
+                    <a class="small" th:href="@{/admin/products}">Quản lý sản phẩm</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-secondary small"><i class="bi bi-people"></i> Khách hàng</div>
+                    <div class="fs-4 fw-bold" th:text="${stats.totalCustomers}">0</div>
+                    <span class="small text-secondary"><span th:text="${stats.totalCategories}">0</span> danh mục</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">Đơn hàng theo trạng thái</h5>
+            <div class="d-flex flex-wrap gap-2">
+                <a th:href="@{/admin/orders(status='PENDING')}" class="btn btn-sm text-bg-warning">Chờ xác nhận: <strong th:text="${stats.pendingOrders}">0</strong></a>
+                <a th:href="@{/admin/orders(status='CONFIRMED')}" class="btn btn-sm text-bg-info">Đã xác nhận: <strong th:text="${stats.confirmedOrders}">0</strong></a>
+                <a th:href="@{/admin/orders(status='SHIPPING')}" class="btn btn-sm text-bg-primary">Đang giao: <strong th:text="${stats.shippingOrders}">0</strong></a>
+                <a th:href="@{/admin/orders(status='COMPLETED')}" class="btn btn-sm text-bg-success">Hoàn thành: <strong th:text="${stats.completedOrders}">0</strong></a>
+                <a th:href="@{/admin/orders(status='CANCELLED')}" class="btn btn-sm text-bg-secondary">Đã hủy: <strong th:text="${stats.cancelledOrders}">0</strong></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Đơn hàng mới nhất</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light">
+                            <tr><th>Mã</th><th>Khách hàng</th><th>Ngày đặt</th><th class="text-end">Tổng tiền</th><th>Trạng thái</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${stats.latestOrders.isEmpty()}"><td colspan="5" class="text-center text-secondary py-3">Chưa có đơn hàng nào.</td></tr>
+                            <tr th:each="o : ${stats.latestOrders}">
+                                <td><a th:href="@{/admin/orders/{id}(id=${o.orderId})}" th:text="'#' + ${o.orderId}">#1</a></td>
+                                <td th:text="${o.user.fullName}">Khách</td>
+                                <td th:text="${#temporals.format(o.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026</td>
+                                <td class="text-end"><span th:replace="~{fragments/layout :: price(${o.totalAmount})}"></span></td>
+                                <td><span class="badge" th:classappend="${o.statusBadge}" th:text="${o.statusLabel}">Trạng thái</span></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Sản phẩm bán chạy</h5>
+                    <p th:if="${stats.topProducts.isEmpty()}" class="text-secondary mb-0">Chưa có dữ liệu bán hàng.</p>
+                    <ol class="mb-0 ps-3">
+                        <li th:each="row : ${stats.topProducts}" class="mb-1">
+                            <span class="title-case" th:text="${row[0]}">Tên</span>
+                            <span class="badge text-bg-light float-end" th:text="${row[1]} + ' đã bán'">0</span>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-exclamation-triangle text-warning"></i> Sản phẩm sắp hết hàng (tồn kho ≤ 10)</h5>
+                    <p th:if="${stats.lowStockProducts.isEmpty()}" class="text-secondary mb-0">Tất cả sản phẩm đều còn đủ hàng.</p>
+                    <ul class="list-group list-group-flush" th:unless="${stats.lowStockProducts.isEmpty()}">
+                        <li th:each="p : ${stats.lowStockProducts}" class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <a th:href="@{/admin/products/{id}/edit(id=${p.productId})}" class="title-case" th:text="${p.productName}">Sản phẩm</a>
+                            <span class="badge" th:classappend="${p.stockQuantity == 0} ? 'text-bg-danger' : 'text-bg-warning'"
+                                  th:text="${p.stockQuantity == 0} ? 'Hết hàng' : 'Còn ' + ${p.stockQuantity}">Còn 5</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-database"></i> Connection Pool (HikariCP)</h5>
+                    <p th:unless="${stats.poolAvailable}" class="text-secondary mb-0">Không đọc được thông tin pool.</p>
+                    <table class="table table-sm mb-0" th:if="${stats.poolAvailable}">
+                        <tr><td class="text-secondary">Tên pool</td><td class="text-end" th:text="${stats.poolName}">WolfsportPool</td></tr>
+                        <tr><td class="text-secondary">Kết nối đang dùng</td><td class="text-end" th:text="${stats.poolActive}">0</td></tr>
+                        <tr><td class="text-secondary">Kết nối đang rảnh</td><td class="text-end" th:text="${stats.poolIdle}">0</td></tr>
+                        <tr><td class="text-secondary">Tổng kết nối đang mở</td><td class="text-end" th:text="${stats.poolTotal}">0</td></tr>
+                        <tr><td class="text-secondary">Luồng đang chờ kết nối</td><td class="text-end" th:text="${stats.poolWaiting}">0</td></tr>
+                        <tr><td class="text-secondary">Tối đa cho phép</td><td class="text-end" th:text="${stats.poolMax}">10</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.wolfsport.wolfsport.entity.Product;
 import com.wolfsport.wolfsport.repository.CartItemRepository;
@@ -24,12 +25,14 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final CartItemRepository cartItemRepository;
     private final CategoryService categoryService;
+    private final FileStorageService fileStorageService;
 
     public ProductService(ProductRepository productRepository, CartItemRepository cartItemRepository,
-            CategoryService categoryService) {
+            CategoryService categoryService, FileStorageService fileStorageService) {
         this.productRepository = productRepository;
         this.cartItemRepository = cartItemRepository;
         this.categoryService = categoryService;
+        this.fileStorageService = fileStorageService;
     }
 
     // ================= Khách hàng =================
@@ -72,16 +75,24 @@ public class ProductService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy sản phẩm"));
     }
 
-    public Product create(Product form, Long categoryId) {
+     public Product create(Product form, Long categoryId, MultipartFile imageFile) {
         Product product = new Product();
         copyFields(form, product, categoryId);
+        product.setImageUrl(fileStorageService.storeImage(imageFile)); // null nếu không chọn ảnh
         return productRepository.save(product);
     }
 
-    public Product update(Long id, Product form, Long categoryId) {
+    public Product update(Long id, Product form, Long categoryId, MultipartFile imageFile) {
         Product product = findById(id);
         copyFields(form, product, categoryId);
-        return productRepository.save(product);
+        if (imageFile != null && !imageFile.isEmpty()) {
+            String oldImage = product.getImageUrl();
+            product.setImageUrl(fileStorageService.storeImage(imageFile));
+            Product saved = productRepository.save(product);
+            fileStorageService.deleteIfUploaded(oldImage); // xóa ảnh cũ sau khi lưu thành công
+            return saved;
+        }
+        return productRepository.save(product); // không chọn ảnh mới thì giữ ảnh cũ
     }
 
     /**
@@ -95,6 +106,7 @@ public class ProductService {
         cartItemRepository.deleteByProduct_ProductId(id);
         productRepository.delete(product);
         productRepository.flush();
+        fileStorageService.deleteIfUploaded(product.getImageUrl());
     }
 
     private void copyFields(Product from, Product to, Long categoryId) {
@@ -103,8 +115,6 @@ public class ProductService {
         to.setDescription(from.getDescription());
         to.setPrice(from.getPrice());
         to.setStockQuantity(from.getStockQuantity());
-        String img = from.getImageUrl();
-        to.setImageUrl(img == null || img.isBlank() ? null : img.trim());
         to.setStatus(Product.STATUS_INACTIVE.equals(from.getStatus()) ? Product.STATUS_INACTIVE : Product.STATUS_ACTIVE);
     }
 }

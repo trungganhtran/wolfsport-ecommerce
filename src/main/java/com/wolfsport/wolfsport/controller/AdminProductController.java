@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.wolfsport.wolfsport.entity.Product;
 import com.wolfsport.wolfsport.service.CategoryService;
@@ -32,11 +33,6 @@ public class AdminProductController {
         this.categoryService = categoryService;
     }
 
-    @GetMapping
-    public String index() {
-        return "redirect:/admin/products";
-    }
-
     @GetMapping("/products")
     public String list(@RequestParam(defaultValue = "") String keyword,
             @RequestParam(defaultValue = "0") int page, Model model) {
@@ -55,16 +51,22 @@ public class AdminProductController {
 
     @PostMapping("/products")
     public String create(@Valid @ModelAttribute("product") Product product, BindingResult result,
-            @RequestParam(required = false) Long categoryId, Model model, RedirectAttributes ra) {
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
+            Model model, RedirectAttributes ra) {
         if (categoryId == null) {
             result.reject("category", "Vui lòng chọn danh mục");
         }
-        if (result.hasErrors()) {
-            return prepareForm(model, null, categoryId);
+        if (!result.hasErrors()) {
+            try {
+                productService.create(product, categoryId, imageFile);
+                ra.addFlashAttribute("success", "Đã thêm sản phẩm mới");
+                return "redirect:/admin/products";
+            } catch (IllegalArgumentException e) {
+                result.reject("image", e.getMessage()); // ảnh sai định dạng hoặc quá lớn
+            }
         }
-        productService.create(product, categoryId);
-        ra.addFlashAttribute("success", "Đã thêm sản phẩm mới");
-        return "redirect:/admin/products";
+        return prepareForm(model, null, categoryId);
     }
 
     @GetMapping("/products/{id}/edit")
@@ -74,19 +76,24 @@ public class AdminProductController {
         return prepareForm(model, id, product.getCategory().getCategoryId());
     }
 
-    @PostMapping("/products/{id}")
+   @PostMapping("/products/{id}")
     public String update(@PathVariable Long id, @Valid @ModelAttribute("product") Product product,
             BindingResult result, @RequestParam(required = false) Long categoryId,
+            @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
             Model model, RedirectAttributes ra) {
         if (categoryId == null) {
             result.reject("category", "Vui lòng chọn danh mục");
         }
-        if (result.hasErrors()) {
-            return prepareForm(model, id, categoryId);
+        if (!result.hasErrors()) {
+            try {
+                productService.update(id, product, categoryId, imageFile);
+                ra.addFlashAttribute("success", "Đã cập nhật sản phẩm");
+                return "redirect:/admin/products";
+            } catch (IllegalArgumentException e) {
+                result.reject("image", e.getMessage());
+            }
         }
-        productService.update(id, product, categoryId);
-        ra.addFlashAttribute("success", "Đã cập nhật sản phẩm");
-        return "redirect:/admin/products";
+        return prepareForm(model, id, categoryId);
     }
 
     @PostMapping("/products/{id}/delete")
@@ -105,6 +112,9 @@ public class AdminProductController {
         model.addAttribute("categories", categoryService.findAll());
         model.addAttribute("productId", productId);
         model.addAttribute("selectedCategoryId", selectedCategoryId);
+        if (productId != null) {
+            model.addAttribute("currentImageSrc", productService.findById(productId).getImageSrc());
+        }
         return "admin/products/form";
     }
 }
