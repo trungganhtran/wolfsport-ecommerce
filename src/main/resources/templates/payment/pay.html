@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Thanh toán')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <h3 class="fw-bold mb-3"><i class="bi bi-credit-card"></i> Thanh toán đơn hàng #<span th:text="${order.orderId}">1</span></h3>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="alert alert-warning">
+        <i class="bi bi-info-circle"></i> Đây là <strong>cổng thanh toán giả lập</strong> dùng cho đồ án:
+        không có tiền thật bị trừ và hệ thống không lưu số thẻ.
+    </div>
+    <div class="alert alert-danger" th:if="${paymentError}" th:text="${paymentError}"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Thông tin thẻ</h5>
+                    <form id="paymentForm" th:action="@{/payment/{id}(id=${order.orderId})}" th:object="${cardForm}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label class="form-label" for="cardNumber">Số thẻ <span class="text-danger">*</span></label>
+                            <input type="text" id="cardNumber" class="form-control" th:field="*{cardNumber}"
+                                   inputmode="numeric" autocomplete="off" maxlength="23"
+                                   placeholder="4111 1111 1111 1111" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{cardNumber}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="cardHolder">Tên chủ thẻ <span class="text-danger">*</span></label>
+                            <input type="text" id="cardHolder" class="form-control" th:field="*{cardHolder}"
+                                   autocomplete="off" placeholder="NGUYEN VAN A" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{cardHolder}"></div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label class="form-label" for="expiry">Ngày hết hạn <span class="text-danger">*</span></label>
+                                <input type="text" id="expiry" class="form-control" th:field="*{expiry}"
+                                       autocomplete="off" maxlength="5" placeholder="MM/YY" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:errors="*{expiry}"></div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label class="form-label" for="cvv">CVV <span class="text-danger">*</span></label>
+                                <input type="password" id="cvv" class="form-control" th:field="*{cvv}"
+                                       autocomplete="off" maxlength="3" placeholder="123" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:errors="*{cvv}"></div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-2">
+                            <a th:href="@{/orders/{id}(id=${order.orderId})}" class="btn btn-outline-secondary">Để sau</a>
+                            <button type="submit" class="btn btn-accent flex-grow-1">
+                                <i class="bi bi-lock"></i> Thanh toán
+                                <span th:replace="~{fragments/layout :: price(${order.totalAmount})}"></span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Đơn hàng</h5>
+                    <p class="mb-1">Người nhận: <strong th:text="${order.receiverName}">Tên</strong></p>
+                    <p class="mb-1">Số sản phẩm: <strong th:text="${order.items.size()}">1</strong></p>
+                    <hr>
+                    <div class="d-flex justify-content-between fs-5 fw-bold">
+                        <span>Số tiền</span>
+                        <span class="price"><span th:replace="~{fragments/layout :: price(${order.totalAmount})}"></span></span>
+                    </div>
+                </div>
+            </div>
+            <div class="card border-0 shadow-sm">
+                <div class="card-body small">
+                    <h6 class="fw-bold">Thẻ test để thử</h6>
+                    <table class="table table-sm mb-2">
+                        <tr><td><code>4111 1111 1111 1111</code></td><td class="text-success">Thanh toán thành công</td></tr>
+                        <tr><td><code>4000 0000 0000 0002</code></td><td class="text-danger">Bị từ chối</td></tr>
+                        <tr><td><code>4000 0000 0000 9995</code></td><td class="text-danger">Không đủ số dư</td></tr>
+                    </table>
+                    <div class="text-secondary">Ngày hết hạn: bất kỳ ngày chưa qua (ví dụ 12/30). CVV: 3 chữ số bất kỳ.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

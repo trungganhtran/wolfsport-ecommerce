@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import com.wolfsport.wolfsport.service.CategoryService;
 import com.wolfsport.wolfsport.service.ProductService;
 
+//dieu phoi danh muc va san pham moi cho trang chu
 @Controller
 public class HomeController {
 

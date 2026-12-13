@@ -15,7 +15,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-/** Tự đăng nhập lại bằng cookie "ghi nhớ" khi session đã hết hạn. */
 @Component
 @Order(1)
 public class RememberMeFilter extends OncePerRequestFilter {

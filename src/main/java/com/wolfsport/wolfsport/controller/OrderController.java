@@ -21,7 +21,7 @@ import com.wolfsport.wolfsport.service.OrderService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 
-/** Toàn bộ /orders/** đã được AuthInterceptor yêu cầu đăng nhập. */
+/** dat hang, xem, huy don hang */
 @Controller
 @RequestMapping("/orders")
 public class OrderController {
@@ -34,12 +34,11 @@ public class OrderController {
         this.cartService = cartService;
     }
 
-     @ModelAttribute("provinces")
+    @ModelAttribute("provinces")
     public List<String> provinces() {
         return VietnamProvinces.NAMES;
     }
 
-    /** Trang điền thông tin giao hàng. */
     @GetMapping("/checkout")
     public String checkoutForm(HttpSession session, Model model, RedirectAttributes ra) {
         Long userId = userId(session);
@@ -53,7 +52,7 @@ public class OrderController {
         return "orders/checkout";
     }
 
-    /** Xác nhận đặt hàng. */
+    // checkout dat hang
     @PostMapping("/checkout")
     public String checkout(@Valid @ModelAttribute("checkoutForm") CheckoutForm form, BindingResult result,
             HttpSession session, Model model, RedirectAttributes ra) {
@@ -67,6 +66,11 @@ public class OrderController {
         }
         try {
             Order order = orderService.placeOrder(userId, form);
+            if (Order.PAYMENT_ONLINE.equals(order.getPaymentMethod())) {
+                ra.addFlashAttribute("success",
+                        "Đã tạo đơn hàng #" + order.getOrderId() + ". Vui lòng thanh toán để hoàn tất.");
+                return "redirect:/payment/" + order.getOrderId();
+            }
             ra.addFlashAttribute("success", "Đặt hàng thành công! Mã đơn hàng của bạn là #" + order.getOrderId());
             return "redirect:/orders/" + order.getOrderId();
         } catch (IllegalArgumentException e) {
@@ -75,14 +79,14 @@ public class OrderController {
         }
     }
 
-    /** Lịch sử đơn hàng. */
+    // lich su don hang
     @GetMapping
     public String list(HttpSession session, Model model) {
         model.addAttribute("orders", orderService.findByUser(userId(session)));
         return "orders/list";
     }
 
-    /** Chi tiết một đơn hàng. */
+    // xem chi tiet don hang
     @GetMapping("/{id}")
     public String detail(@PathVariable Long id, HttpSession session, Model model, RedirectAttributes ra) {
         try {

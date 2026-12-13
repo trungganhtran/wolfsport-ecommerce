@@ -24,7 +24,7 @@ public class ProductController {
         this.categoryService = categoryService;
     }
 
-    /** Danh sách sản phẩm + tìm kiếm + lọc danh mục + phân trang. */
+    //hien thi Danh sách sản phẩm + tìm kiếm + lọc danh mục + phân trang.
     @GetMapping
     public String list(@RequestParam(defaultValue = "") String keyword,
             @RequestParam(required = false) Long categoryId,

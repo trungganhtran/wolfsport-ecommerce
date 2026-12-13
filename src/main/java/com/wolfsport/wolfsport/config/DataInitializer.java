@@ -13,11 +13,6 @@ import com.wolfsport.wolfsport.repository.CategoryRepository;
 import com.wolfsport.wolfsport.repository.ProductRepository;
 import com.wolfsport.wolfsport.repository.UserRepository;
 
-/**
- * Tạo dữ liệu mẫu khi chạy lần đầu (chỉ tạo nếu chưa có):
- *  - Tài khoản admin / customer với mật khẩu đã mã hóa BCrypt
- *  - Một số danh mục và sản phẩm để demo
- */
 @Component
 public class DataInitializer implements CommandLineRunner {
 
@@ -37,6 +32,7 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
         upgradePlainTextPasswords();
+        //Tạo dữ liệu mẫu khi chạy lần đầu
         createUser("Quản trị viên", "admin@wolfsport.com", "Admin@123", User.ROLE_ADMIN);
         createUser("Khách hàng demo", "customer@wolfsport.com", "Customer@123", User.ROLE_CUSTOMER);
 
@@ -71,10 +67,6 @@ public class DataInitializer implements CommandLineRunner {
         }
     }
 
-    /**
-     * Nếu có tài khoản được thêm tay vào DB với mật khẩu thô (vd: 123456),
-     * tự động mã hóa sang BCrypt để đăng nhập được. Mật khẩu đã là BCrypt thì giữ nguyên.
-     */
     private void upgradePlainTextPasswords() {
         for (User user : userRepository.findAll()) {
             String pw = user.getPassword();

@@ -33,6 +33,11 @@ public class Order {
     public static final String STATUS_SHIPPING = "SHIPPING";    // Đang giao
     public static final String STATUS_COMPLETED = "COMPLETED";  // Hoàn thành
     public static final String STATUS_CANCELLED = "CANCELLED";  // Đã hủy
+    public static final String PAYMENT_COD = "COD";          // Thanh toán khi nhận hàng
+    public static final String PAYMENT_ONLINE = "ONLINE";    // Thanh toán online (giả lập)
+    public static final String PAYMENT_UNPAID = "UNPAID";
+    public static final String PAYMENT_PAID = "PAID";
+    public static final String PAYMENT_REFUNDED = "REFUNDED";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -60,6 +65,17 @@ public class Order {
 
     @Column(columnDefinition = "TEXT")
     private String note;
+    @Column(name = "payment_method", nullable = false, length = 20)
+    private String paymentMethod = PAYMENT_COD;
+
+    @Column(name = "payment_status", nullable = false, length = 20)
+    private String paymentStatus = PAYMENT_UNPAID;
+
+    @Column(name = "payment_ref", length = 40)
+    private String paymentRef;
+
+    @Column(name = "paid_at")
+    private LocalDateTime paidAt;
 
     // Do MySQL tự điền nên chỉ đọc
     @Column(name = "created_at", insertable = false, updatable = false)
@@ -129,6 +145,34 @@ public class Order {
             case STATUS_COMPLETED -> "Hoàn thành";
             case STATUS_CANCELLED -> "Đã hủy";
             default -> status;
+        };
+    }
+
+    /** Đơn thanh toán online, chưa trả tiền và còn chờ xác nhận thì còn thanh toán được. */
+    public boolean isPayableOnline() {
+        return PAYMENT_ONLINE.equals(paymentMethod)
+                && PAYMENT_UNPAID.equals(paymentStatus)
+                && STATUS_PENDING.equals(status);
+    }
+
+    public String getPaymentMethodLabel() {
+        return PAYMENT_ONLINE.equals(paymentMethod)
+                ? "Thanh toán online (giả lập)" : "Thanh toán khi nhận hàng (COD)";
+    }
+
+    public String getPaymentStatusLabel() {
+        return switch (paymentStatus) {
+            case PAYMENT_PAID -> "Đã thanh toán";
+            case PAYMENT_REFUNDED -> "Đã hoàn tiền";
+            default -> "Chưa thanh toán";
+        };
+    }
+
+    public String getPaymentStatusBadge() {
+        return switch (paymentStatus) {
+            case PAYMENT_PAID -> "text-bg-success";
+            case PAYMENT_REFUNDED -> "text-bg-info";
+            default -> "text-bg-warning";
         };
     }
 }

@@ -12,8 +12,7 @@ import com.wolfsport.wolfsport.entity.Product;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
-    // ----- Phía khách hàng: chỉ lấy sản phẩm đang bán (ACTIVE) -----
-
+    //user: chi lay san pham active
     @Query("select p from Product p where p.status = 'ACTIVE' "
             + "and lower(p.productName) like lower(concat('%', :keyword, '%'))")
     Page<Product> searchActive(@Param("keyword") String keyword, Pageable pageable);
@@ -29,23 +28,21 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findTop4ByCategory_CategoryIdAndStatusAndProductIdNotOrderByProductIdDesc(
             Long categoryId, String status, Long productId);
 
-    // ----- Phía admin: lấy tất cả trạng thái -----
-
+    //admin: lay trang thai san pham 
     Page<Product> findByProductNameContainingIgnoreCase(String keyword, Pageable pageable);
 
     long countByCategory_CategoryId(Long categoryId);
 
-     /** Trừ kho; trả về 0 nếu không đủ hàng. Câu lệnh nguyên tử nên an toàn khi nhiều người mua cùng lúc. */
     @Modifying
     @Query("update Product p set p.stockQuantity = p.stockQuantity - :qty "
             + "where p.productId = :id and p.stockQuantity >= :qty")
     int decreaseStock(@Param("id") Long id, @Param("qty") int qty);
 
-    /** Hoàn kho khi hủy đơn. */
+    //hoan kho khi khach hang huy don
     @Modifying
     @Query("update Product p set p.stockQuantity = p.stockQuantity + :qty where p.productId = :id")
     int increaseStock(@Param("id") Long id, @Param("qty") int qty);
-// ----- Dùng cho Dashboard -----
+
     long countByStatus(String status);
 
     List<Product> findTop5ByStatusAndStockQuantityLessThanEqualOrderByStockQuantityAsc(String status, Integer maxStock);

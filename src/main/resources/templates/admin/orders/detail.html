@@ -57,6 +57,10 @@
                     <p class="mb-1"><i class="bi bi-geo-alt"></i> <span th:text="${order.shippingAddress}">Địa chỉ</span></p>
                     <p class="mb-1 text-secondary" th:if="${order.note != null}"><i class="bi bi-chat-left-text"></i> <span th:text="${order.note}">Ghi chú</span></p>
                     <p class="mb-0 small text-secondary">Đặt lúc <span th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026</span></p>
+                                        <hr>
+                    <p class="mb-1"><i class="bi bi-credit-card"></i> <span th:text="${order.paymentMethodLabel}">COD</span>
+                        <span class="badge ms-1" th:classappend="${order.paymentStatusBadge}" th:text="${order.paymentStatusLabel}">Chưa thanh toán</span></p>
+                    <p class="mb-0 small text-secondary" th:if="${order.paymentRef != null}">Mã giao dịch: <span th:text="${order.paymentRef}">WS...</span></p>
                 </div>
             </div>
 

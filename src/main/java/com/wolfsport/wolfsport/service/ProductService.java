@@ -41,13 +41,16 @@ public class ProductService {
         return productRepository.findTop8ByStatusOrderByProductIdDesc(Product.STATUS_ACTIVE);
     }
 
-    /** Tìm kiếm + lọc theo danh mục + phân trang (chỉ sản phẩm đang bán). */
+    // Tìm kiếm + lọc theo danh mục + phân trang
     public Page<Product> searchActive(String keyword, Long categoryId, int page) {
         Pageable pageable = PageRequest.of(Math.max(page, 0), CUSTOMER_PAGE_SIZE, Sort.by("productId").descending());
+
         String kw = keyword == null ? "" : keyword.trim();
+
         if (categoryId == null) {
             return productRepository.searchActive(kw, pageable);
         }
+
         return productRepository.searchActiveByCategory(kw, categoryId, pageable);
     }
 

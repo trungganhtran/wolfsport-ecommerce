@@ -94,6 +94,43 @@
                   ></div>
                 </div>
 
+                <div class="mb-3">
+                  <label class="form-label d-block"
+                    >Phương thức thanh toán
+                    <span class="text-danger">*</span></label
+                  >
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="radio"
+                      id="payCod"
+                      th:field="*{paymentMethod}"
+                      value="COD"
+                    />
+                    <label class="form-check-label" for="payCod"
+                      ><i class="bi bi-cash-coin"></i> Thanh toán khi nhận hàng
+                      (COD)</label
+                    >
+                  </div>
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="radio"
+                      id="payOnline"
+                      th:field="*{paymentMethod}"
+                      value="ONLINE"
+                    />
+                    <label class="form-check-label" for="payOnline"
+                      ><i class="bi bi-credit-card"></i> Thanh toán online (giả
+                      lập)</label
+                    >
+                  </div>
+                  <div
+                    class="text-danger small"
+                    th:errors="*{paymentMethod}"
+                  ></div>
+                </div>
+
                 <div class="mb-4">
                   <label class="form-label" for="note">Ghi chú</label>
                   <textarea
@@ -151,9 +188,6 @@
                   ></span
                 ></span>
               </div>
-              <p class="small text-secondary mt-3 mb-0">
-                Thanh toán khi nhận hàng (COD).
-              </p>
             </div>
           </div>
         </div>

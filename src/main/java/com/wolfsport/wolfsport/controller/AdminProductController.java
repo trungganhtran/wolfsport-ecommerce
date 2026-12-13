@@ -20,7 +20,7 @@ import com.wolfsport.wolfsport.service.ProductService;
 
 import jakarta.validation.Valid;
 
-/** Quản lý sản phẩm (/admin/** đã được AuthInterceptor giới hạn cho ADMIN). */
+//CRUD san pham (gioi han cho tai khoan co phan quyen admin)
 @Controller
 @RequestMapping("/admin")
 public class AdminProductController {

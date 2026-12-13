@@ -11,10 +11,6 @@ import com.wolfsport.wolfsport.repository.CartRepository;
 import com.wolfsport.wolfsport.repository.ProductRepository;
 import com.wolfsport.wolfsport.repository.UserRepository;
 
-/**
- * Các lỗi nghiệp vụ (hết hàng, vượt tồn kho...) được ném ra dưới dạng
- * IllegalArgumentException, controller sẽ hiển thị message cho người dùng.
- */
 @Service
 @Transactional
 public class CartService {
@@ -44,21 +40,24 @@ public class CartService {
         return cartItemRepository.countByUserId(userId);
     }
 
+    //them san pham vao gio hang
     public void addToCart(Long userId, Long productId, int quantity) {
+        //check so luong phai lon hon 0
         if (quantity < 1) {
             throw new IllegalArgumentException("Số lượng phải lớn hơn 0");
         }
+        //check san pham active
         Product product = productRepository.findById(productId)
-                .filter(p -> Product.STATUS_ACTIVE.equals(p.getStatus()))
+                .filter(p -> Product.STATUS_ACTIVE.equals(p.getStatus()))   
                 .orElseThrow(() -> new IllegalArgumentException("Sản phẩm không tồn tại hoặc đã ngừng bán"));
 
         Cart cart = getOrCreateCart(userId);
         CartItem item = cartItemRepository
                 .findByCart_CartIdAndProduct_ProductId(cart.getCartId(), productId).orElse(null);
 
+        //tim san pham cu neu trung thi so luong moi bang so luong cu + them
         int newQuantity = (item == null ? 0 : item.getQuantity()) + quantity;
         checkStock(product, newQuantity);
-
         if (item == null) {
             item = new CartItem();
             item.setCart(cart);
@@ -68,7 +67,7 @@ public class CartService {
         cartItemRepository.save(item);
     }
 
-    /** Cập nhật số lượng; số lượng <= 0 sẽ xóa sản phẩm khỏi giỏ. */
+    //so luong nho hon 0 se bi xoa 
     public void updateQuantity(Long userId, Long cartItemId, int quantity) {
         CartItem item = findOwnedItem(userId, cartItemId);
         if (quantity <= 0) {

@@ -16,7 +16,7 @@ import com.wolfsport.wolfsport.service.CategoryService;
 
 import jakarta.validation.Valid;
 
-/** Quản lý danh mục (/admin/** đã được AuthInterceptor giới hạn cho ADMIN). */
+//CRUD danh muc cho admin
 @Controller
 @RequestMapping("/admin/categories")
 public class AdminCategoryController {

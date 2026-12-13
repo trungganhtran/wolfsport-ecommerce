@@ -34,6 +34,7 @@ public class AuthController {
         this.rememberMeService = rememberMeService;
     }
 
+    
     @GetMapping("/login")
     public String loginForm(HttpSession session) {
         if (session.getAttribute(SessionUser.KEY) != null) {
@@ -42,41 +43,50 @@ public class AuthController {
         return "login";
     }
 
-    @PostMapping("/login")
+    //nhan du lieu tu login form
+    @PostMapping("/login") //postmapping la annotation / /login la duong dan ma phuong thuc nhan du lieu / post la phuong thuc 
     public String login(@RequestParam String email, @RequestParam String password,
             @RequestParam(required = false) String remember,
             HttpServletRequest request, HttpServletResponse response, Model model) {
 
+        //kiem tra user da nhap du thong tin chua
         if (email == null || email.isBlank() || password == null || password.isBlank()) {
             model.addAttribute("error", "Vui lòng nhập đầy đủ email và mật khẩu");
-            model.addAttribute("email", email);
+            model.addAttribute("email", email); //giup giu lai email ma nguoi dung khong phai nhap lai
             return "login";
         }
 
+        //goi authservice de xac thuc tai khoan
         Optional<User> found = authService.login(email, password);
+
+        //(ktra xem found co chua doi tuong nao khong)neu khong tim thay user -> tra ve trang login va thong bao loi
         if (found.isEmpty()) {
             model.addAttribute("error", "Email hoặc mật khẩu không đúng, hoặc tài khoản không được phép đăng nhập");
             model.addAttribute("email", email);
             return "login";
         }
 
+        //Session là cơ chế giúp server ghi nhớ trạng thái của người dùng giữa nhiều HTTP request.
+        //neu tim thay user -> tao session ghi nho nguoi dung
         User user = found.get();
         HttpSession oldSession = request.getSession(true);
-        String target = (String) oldSession.getAttribute(AuthInterceptor.REDIRECT_KEY);
+        String target = (String) oldSession.getAttribute(AuthInterceptor.REDIRECT_KEY);//ghi nho duong dan cua nguoi dung truoc khi bi chuyen den login
         oldSession.removeAttribute(AuthInterceptor.REDIRECT_KEY);
-
-        request.changeSessionId(); // chống session fixation
+        
+        //day la phan ve bao mat nguoi dung
+        request.changeSessionId(); //Đổi mã định danh Session hiện tại. / Hiểu đơn giản: Sau khi đăng nhập thành công, hệ thống đổi Session ID để tránh việc kẻ xấu lợi dụng một Session ID đã biết từ trước để chiếm quyền phiên đăng nhập.
         SessionUser sessionUser = SessionUser.of(user);
         request.getSession().setAttribute(SessionUser.KEY, sessionUser);
 
-        // Tick "Ghi nhớ" thì tạo cookie 7 ngày, không tick thì xóa cookie cũ
+        //neu nguoi dung chon ghi nho -> tao cookie ghi nho 
         if (remember != null) {
             rememberMeService.issue(request, response, user);
         } else {
             rememberMeService.clear(request, response);
         }
 
-        boolean admin = sessionUser.isAdmin();
+        //dieu huong den trang phu hop voi phan quyen admin hoac user
+        boolean admin = sessionUser.isAdmin(); //Nếu tài khoản có quyền Admin thì admin = true.
         if (isSafeTarget(target) && (admin || !target.startsWith("/admin"))) {
             return "redirect:" + target;
         }
@@ -114,8 +124,8 @@ public class AuthController {
 
     @PostMapping("/logout")
     public String logout(HttpServletRequest request, HttpServletResponse response, HttpSession session) {
-        session.invalidate();
-        rememberMeService.clear(request, response);
+        session.invalidate();// hủy session
+        rememberMeService.clear(request, response);// xóa cookie ghi nhớ
         return "redirect:/login?logout";
     }
 

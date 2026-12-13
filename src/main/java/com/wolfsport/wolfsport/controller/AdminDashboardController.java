@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import com.wolfsport.wolfsport.service.DashboardService;
 
+//trang dashboard
 @Controller
 public class AdminDashboardController {
 

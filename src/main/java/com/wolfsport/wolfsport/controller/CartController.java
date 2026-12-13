@@ -13,7 +13,8 @@ import com.wolfsport.wolfsport.service.CartService;
 
 import jakarta.servlet.http.HttpSession;
 
-/** Toàn bộ /cart/** đã được AuthInterceptor yêu cầu đăng nhập. */
+//sau khi yeu cau dang nhap du lieu moi di tiep vao day
+//CRUD gio hang
 @Controller
 @RequestMapping("/cart")
 public class CartController {

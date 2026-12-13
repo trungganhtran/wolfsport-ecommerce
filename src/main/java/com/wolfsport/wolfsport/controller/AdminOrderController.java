@@ -13,7 +13,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.wolfsport.wolfsport.entity.Order;
 import com.wolfsport.wolfsport.service.OrderService;
 
-/** Quản lý đơn hàng (/admin/** đã được AuthInterceptor giới hạn cho ADMIN). */
+//xem va quan ly trang thai don hang cho admin
 @Controller
 @RequestMapping("/admin/orders")
 public class AdminOrderController {

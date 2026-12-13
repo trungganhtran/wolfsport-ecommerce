@@ -1,6 +1,7 @@
 package com.wolfsport.wolfsport.service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import com.wolfsport.wolfsport.util.VietnamProvinces;
 import org.springframework.data.domain.Page;
@@ -74,6 +75,7 @@ public class OrderService {
         order.setReceiverPhone(form.getReceiverPhone().trim());
         order.setShippingAddress(form.getShippingAddress().trim());
         String note = form.getNote();
+        order.setPaymentMethod(form.getPaymentMethod());
         order.setNote(note == null || note.isBlank() ? null : note.trim());
 
         BigDecimal total = BigDecimal.ZERO;
@@ -153,24 +155,41 @@ public class OrderService {
     }
 
     /** Admin đổi trạng thái đơn; chỉ cho phép các bước chuyển hợp lệ. */
+        /** Admin đổi trạng thái đơn; chỉ cho phép các bước chuyển hợp lệ. */
     public void updateStatus(Long orderId, String newStatus) {
         Order order = findDetail(orderId);
         if (newStatus == null || !order.getNextStatuses().contains(newStatus)) {
             throw new IllegalArgumentException("Không thể chuyển đơn từ \"" + order.getStatusLabel()
                     + "\" sang \"" + Order.labelOf(newStatus) + "\"");
         }
+        // Đơn thanh toán online mà khách chưa trả tiền thì chỉ được hủy, chưa xử lý tiếp được
+        if (Order.PAYMENT_ONLINE.equals(order.getPaymentMethod())
+                && Order.PAYMENT_UNPAID.equals(order.getPaymentStatus())
+                && !Order.STATUS_CANCELLED.equals(newStatus)) {
+            throw new IllegalArgumentException("Đơn thanh toán online chưa được thanh toán nên chưa thể xử lý");
+        }
         if (Order.STATUS_CANCELLED.equals(newStatus)) {
             cancel(order);
         } else {
             order.setStatus(newStatus);
+            // Đơn COD: giao xong là đã thu tiền
+            if (Order.STATUS_COMPLETED.equals(newStatus)
+                    && Order.PAYMENT_UNPAID.equals(order.getPaymentStatus())) {
+                order.setPaymentStatus(Order.PAYMENT_PAID);
+                order.setPaidAt(LocalDateTime.now());
+            }
         }
     }
 
     // ---------------------------------------------------------------
 
     /** Hủy đơn và hoàn lại tồn kho. */
+        /** Hủy đơn, hoàn lại tồn kho và hoàn tiền (nếu đã thanh toán). */
     private void cancel(Order order) {
         order.setStatus(Order.STATUS_CANCELLED);
+        if (Order.PAYMENT_PAID.equals(order.getPaymentStatus())) {
+            order.setPaymentStatus(Order.PAYMENT_REFUNDED); // hoàn tiền (giả lập)
+        }
         for (OrderItem item : order.getItems()) {
             productRepository.increaseStock(item.getProduct().getProductId(), item.getQuantity());
         }

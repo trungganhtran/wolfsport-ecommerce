@@ -12,7 +12,6 @@ import com.wolfsport.wolfsport.service.CategoryService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
-/** Đưa thông tin người dùng đăng nhập và số lượng giỏ hàng vào mọi trang để thanh menu dùng. */
 @ControllerAdvice
 public class GlobalModelAdvice {
 
@@ -24,7 +23,6 @@ public class GlobalModelAdvice {
         this.categoryService = categoryService;
     }
 
-    /** Danh mục hiển thị trên thanh điều hướng (trang admin không cần nên bỏ qua). */
     @ModelAttribute("navCategories")
     public List<Category> navCategories(HttpServletRequest request) {
         if (request.getRequestURI().startsWith("/admin")) {

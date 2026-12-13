@@ -5,11 +5,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-
-/**
- * Chặn truy cập khi chưa đăng nhập (hoặc không đủ quyền ADMIN).
- * Dùng cho /cart/** (cần đăng nhập) và /admin/** (cần quyền ADMIN).
- */
+//giong nhu mot nguoi bao ve can phai kiem tra truoc roi moi cho di
 public class AuthInterceptor implements HandlerInterceptor {
 
     public static final String REDIRECT_KEY = "redirectAfterLogin";
@@ -26,8 +22,8 @@ public class AuthInterceptor implements HandlerInterceptor {
         HttpSession session = request.getSession(false);
         SessionUser user = session == null ? null : (SessionUser) session.getAttribute(SessionUser.KEY);
 
+        //neu chua dang nhap chuyen den form yeu cau dang nhap roi chuyen tro lai ve trang bat dau 
         if (user == null) {
-            // Nhớ trang đang muốn vào (chỉ với GET) để quay lại sau khi đăng nhập
             if ("GET".equalsIgnoreCase(request.getMethod())) {
                 String target = request.getRequestURI()
                         + (request.getQueryString() != null ? "?" + request.getQueryString() : "");
@@ -36,6 +32,7 @@ public class AuthInterceptor implements HandlerInterceptor {
             response.sendRedirect(request.getContextPath() + "/login?required");
             return false;
         }
+
 
         if (adminOnly && !user.isAdmin()) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN);

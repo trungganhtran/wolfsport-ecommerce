@@ -33,4 +33,8 @@ public class CheckoutForm {
 
     @Size(max = 500, message = "Ghi chú tối đa 500 ký tự")
     private String note;
+
+    @NotBlank(message = "Vui lòng chọn phương thức thanh toán")
+    @Pattern(regexp = "COD|ONLINE", message = "Phương thức thanh toán không hợp lệ")
+    private String paymentMethod = "COD";
 }

@@ -13,7 +13,6 @@ public record SessionUser(Long id, String fullName, String role) implements Seri
         return new SessionUser(user.getUserId(), user.getFullName(), role);
     }
 
-    // Getter kiểu JavaBean để Thymeleaf đọc được: ${currentUser.fullName}
     public String getFullName() {
         return fullName;
     }

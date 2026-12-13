@@ -18,7 +18,7 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(new AuthInterceptor(false)).addPathPatterns("/cart/**", "/orders/**");
+        registry.addInterceptor(new AuthInterceptor(false)).addPathPatterns("/cart/**", "/orders/**", "/payment/**");
         registry.addInterceptor(new AuthInterceptor(true)).addPathPatterns("/admin/**");
     }
 
@@ -28,8 +28,7 @@ public class WebConfig implements WebMvcConfigurer {
         if (!location.endsWith("/")) {
             location += "/";
         }
-        // Ảnh mới tải lên đọc ngay từ thư mục src (không cần build lại),
-        // ảnh có sẵn đọc từ classpath
+        
         registry.addResourceHandler("/images/**")
                 .addResourceLocations(location, "classpath:/static/images/");
     }

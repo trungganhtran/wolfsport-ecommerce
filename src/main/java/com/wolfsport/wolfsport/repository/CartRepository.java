@@ -12,7 +12,7 @@ public interface CartRepository extends JpaRepository<Cart, Long> {
 
     Optional<Cart> findByUser_UserId(Long userId);
 
-    /** Lấy giỏ hàng kèm luôn các item và sản phẩm để hiển thị. */
+    //truy xuat vao db
     @Query("select c from Cart c "
             + "left join fetch c.items i "
             + "left join fetch i.product "
